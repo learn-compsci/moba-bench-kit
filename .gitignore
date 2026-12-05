@@ -1,0 +1,7 @@
+build/
+.gradle/
+bench-results.txt
+tools/
+gradle.properties
+.gradle-home/
+bench-tmp/
