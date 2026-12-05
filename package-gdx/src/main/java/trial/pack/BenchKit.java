@@ -16,7 +16,7 @@ import org.lwjgl.glfw.GLFWVidMode;
 
 /**
  * "kit" mode: the whole renderer benchmark for a machine that is not ours, started by bench.bat / bench.command / bench.sh.
- * Describes the machine (hardware and OS only: no user name, host name or paths), then runs low, medium and high at
+ * Describes the machine (hardware and OS only: no user name, host name or paths), then runs minimum, low, medium and high at
  * 1920x1080 and, if the screen is a different size, again at the screen's own resolution. Each run is a child process
  * of the same launcher, so one crash or hang costs one run. Everything goes into a single text file to send back.
  * Temporary files go into a folder beside the results file, deleted at the end: nothing is left elsewhere on the machine.
@@ -26,6 +26,7 @@ final class BenchKit {
     static final boolean WIN = OS.contains("win"), MAC = OS.contains("mac");
     static final double ROW_SECONDS = 6;      // cap per bench row, so integrated graphics from 2015 still finishes
     static final int RUN_TIMEOUT_S = 300;
+    static final String[] PRESETS = {"minimum", "low", "medium", "high"};   // minimum: the fallbacks for a weak GPU, see GdxMain
     static PrintWriter out;
     static Path tmp;
 
@@ -36,7 +37,7 @@ final class BenchKit {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> PackagedMain.delete(tmp)));
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8))) {
             out = w;
-            say("MOBA engine trial: benchmark results (kit 2, " + LocalDate.now() + ")");
+            say("MOBA engine trial: benchmark results (kit 3, " + LocalDate.now() + ")");
             say("This file is the kit's only output. It holds what you see here: the hardware description and the timings.");
             say("");
             say("## Machine");
@@ -51,8 +52,8 @@ final class BenchKit {
             say("- Launcher: " + (launcher.size() == 1 ? "packaged (" + Path.of(launcher.get(0)).getFileName() + ")" : "built from source (gradlew bench)"));
 
             List<String[]> summary = new ArrayList<>();
-            int n = 0, total = sizes.size() * 3;
-            for (String size : sizes) for (String preset : new String[] {"low", "medium", "high"}) {
+            int n = 0, total = sizes.size() * PRESETS.length;
+            for (String size : sizes) for (String preset : PRESETS) {
                 System.out.printf("Run %d of %d: %s, %s ...%n", ++n, total, size, preset); System.out.flush();
                 say(""); say("## " + size + ", " + preset); say("");
                 summary.add(bench(launcher, size, preset));

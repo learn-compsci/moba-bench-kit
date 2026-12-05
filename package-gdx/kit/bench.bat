@@ -3,7 +3,7 @@ rem MOBA engine trial benchmark. Double-click to run. Writes bench-results.txt n
 cd /d "%~dp0"
 echo MOBA engine trial benchmark
 echo.
-echo This takes 2 to 10 minutes. No game window appears; progress is printed here.
+echo This takes 2 to 12 minutes. No game window appears; progress is printed here.
 echo If this is a laptop, plug it in. Close games and other heavy programs.
 echo.
 echo It records this computer's hardware (model, processor, graphics, OS version, screen)

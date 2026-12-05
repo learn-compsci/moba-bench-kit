@@ -1,6 +1,6 @@
 # MOBA engine trial: benchmark kit
 
-This measures how fast a prototype 3D renderer for a university course project draws on your machine. You run it one of two ways and send back one text file. It takes 2 to 10 minutes, installs nothing, and is removed by deleting one folder.
+This measures how fast a prototype 3D renderer for a university course project draws on your machine. You run it one of two ways and send back one text file. It takes 2 to 12 minutes, installs nothing, and is removed by deleting one folder.
 
 Thank you for running it. Before you do: [what it collects and why](#what-it-collects-and-why), and [how to remove it](#removing-it-afterwards).
 

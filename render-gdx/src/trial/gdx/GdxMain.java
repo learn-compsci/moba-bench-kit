@@ -29,13 +29,14 @@ import trial.scene.Scene;
 
 /**
  * Candidate A: the same scene through libGDX 1.14.2 (Mesh instancing, ShaderProgram, Texture, SpriteBatch text) with
- * LWJGL overridden to 3.4.3. Same GLSL files as the LWJGL prototype. Args: bench|run [WxH] [low|medium|high] [quick]
+ * LWJGL overridden to 3.4.3. Same GLSL files as the LWJGL prototype. Args: bench|run [WxH] [minimum|low|medium|high] [quick]
+ * "minimum" is low plus the fallbacks for a weak GPU: 75% render scale, half the scenery, 500 particles, nearer LOD switches.
  * System properties (the bench kit sets them): trial.rowSeconds caps the wall time of each bench row, so a slow machine
  * finishes; trial.shots is the screenshot directory, or "none".
  */
 public final class GdxMain extends ApplicationAdapter {
     static final int L = Assets.LODS, F = Scene.F;
-    final String mode, quality; final int W, H; final boolean quick; final Path root;
+    final String mode, quality; final int W, H, nomW, nomH; final boolean quick, minimum; final Path root; final int particleCap;
     Assets assets; Mesh[] charMesh, propMesh; Mesh blobQuad, ringQuad, partQuad, terrainQuad;
     ShaderProgram world, terrain, ring, particle; Texture texTerrain, texFlow; int texBones, fbo, fboResolve, query;
     SpriteBatch batch; BitmapFont font; final Matrix4 viewProj = new Matrix4(), ortho = new Matrix4();
@@ -47,10 +48,11 @@ public final class GdxMain extends ApplicationAdapter {
     Scene scene; float dist = 24; int benchStep = -1, frame; long[][] t; int[] counts = {1000, 2500, 5000, 10000}; String[] views = {"DOTA zoom (24)", "pulled back (45)", "all in view"};
 
     GdxMain(String[] a) {
-        mode = a.length > 0 ? a[0] : "run"; String[] p = (a.length > 1 ? a[1] : "1920x1080").split("x"); W = Integer.parseInt(p[0]); H = Integer.parseInt(p[1]);
+        mode = a.length > 0 ? a[0] : "run"; String[] p = (a.length > 1 ? a[1] : "1920x1080").split("x"); nomW = Integer.parseInt(p[0]); nomH = Integer.parseInt(p[1]);
         quality = a.length > 2 ? a[2] : "medium"; quick = a.length > 3; root = Path.of(System.getProperty("trial.root", "."));
-        samples = quality.equals("low") ? 0 : quality.equals("medium") ? 2 : 4;
-        if (quality.equals("low")) { outlineLods = 0; lod0 = 22; lod1 = 42; } else if (quality.equals("medium")) { outlineLods = 1; lod0 = 34; lod1 = 62; } else { outlineLods = 3; lod0 = 55; lod1 = 100; }
+        minimum = quality.equals("minimum"); W = minimum ? Math.round(nomW * 0.75f) : nomW; H = minimum ? Math.round(nomH * 0.75f) : nomH; particleCap = minimum ? 500 : Integer.MAX_VALUE;
+        samples = minimum || quality.equals("low") ? 0 : quality.equals("medium") ? 2 : 4;
+        if (minimum) { outlineLods = 0; lod0 = 16; lod1 = 30; } else if (quality.equals("low")) { outlineLods = 0; lod0 = 22; lod1 = 42; } else if (quality.equals("medium")) { outlineLods = 1; lod0 = 34; lod1 = 62; } else { outlineLods = 3; lod0 = 55; lod1 = 100; }
     }
 
     public static void main(String[] a) {
@@ -94,6 +96,11 @@ public final class GdxMain extends ApplicationAdapter {
         List<Props.Batch> props = Props.scatter(assets, 42); int total = 0; for (Props.Batch b : props) total += b.instances().length;
         snapProps = new float[total]; propTotal = total / F; propKindOf = new int[propTotal]; int po = 0; int[] perKind = new int[assets.propKinds];
         for (Props.Batch b : props) { System.arraycopy(b.instances(), 0, snapProps, po, b.instances().length); Arrays.fill(propKindOf, po / F, po / F + b.count(), b.mesh()); po += b.instances().length; perKind[b.mesh()] = b.count(); }
+        if (minimum) {                                                       // draw every other scenery prop
+            int kept = 0;
+            for (int i = 0; i < propTotal; i += 2, kept++) { System.arraycopy(snapProps, i * F, snapProps, kept * F, F); propKindOf[kept] = propKindOf[i]; }
+            propTotal = kept;
+        }
         int arrow = assets.prop("weapon-arrow"); perKind[arrow] = maxP;
         propMesh = new Mesh[assets.props.size()]; for (int i = 0; i < propMesh.length; i++) if (perKind[i / L] > 0) propMesh[i] = mesh(assets.props.get(i), perKind[i / L]);
         blobQuad = quad(-1, maxC); ringQuad = quad(-1, Scene.MAX_RINGS); partQuad = quad(-1, maxQ); terrainQuad = quad(0, 0);
@@ -130,7 +137,7 @@ public final class GdxMain extends ApplicationAdapter {
         ortho.setToOrtho2D(0, 0, W, H);
         scene = new Scene(assets, mode.equals("bench") ? counts[0] : 5000, maxP, maxQ, 0.9f, 9);
         if (mode.equals("bench")) {
-            System.out.printf("%n%dx%d, preset %s (MSAA %d), libGDX; medians over %s frames%n%n| view | creeps | creeps on screen | triangles | snapshot fill ms | cull + LOD ms | upload + draw submit ms | GPU ms | whole frame ms | p99 ms |%s%n|---|---|---|---|---|---|---|---|---|---|%s%n", W, H, quality, samples,
+            System.out.printf("%n%dx%d, preset %s (MSAA %d%s), libGDX; medians over %s frames%n%n| view | creeps | creeps on screen | triangles | snapshot fill ms | cull + LOD ms | upload + draw submit ms | GPU ms | whole frame ms | p99 ms |%s%n|---|---|---|---|---|---|---|---|---|---|%s%n", nomW, nomH, quality, samples, minimum ? String.format(", drawn at %dx%d, half the scenery, %d particles", W, H, particleCap) : "",
                 (quick ? "60" : "600") + (capNs > 0 ? String.format(" (fewer if a row passes %.1f s; see the frames column)", capNs / 1e9) : ""), capNs > 0 ? " frames |" : "", capNs > 0 ? "---|" : "");
             benchStep = 0; frame = -200; t = new long[5][quick ? 60 : 600]; rowStart = System.nanoTime();
         }
@@ -198,9 +205,9 @@ public final class GdxMain extends ApplicationAdapter {
         gl.glDisable(GL20.GL_CULL_FACE);
         gl.glEnable(GL20.GL_BLEND); gl.glBlendFunc(GL20.GL_ONE, GL20.GL_ONE); gl.glDepthMask(false);
         particle.bind(); particle.setUniformMatrix("uViewProj", viewProj); particle.setUniformf("uRight", 0f, 0f, 1f); particle.setUniformf("uUp", (float) Math.sin(Math.toRadians(55)), (float) Math.cos(Math.toRadians(55)), 0f);
-        partQuad.setInstanceData(parts, 0, scene.particles * F); partQuad.render(particle, GL20.GL_TRIANGLE_STRIP);
+        int drawnParts = Math.min(scene.particles, particleCap); partQuad.setInstanceData(parts, 0, drawnParts * F); partQuad.render(particle, GL20.GL_TRIANGLE_STRIP);
         gl.glDepthMask(true); gl.glDisable(GL20.GL_DEPTH_TEST);
-        tris = tr + 2L * scene.particles;
+        tris = tr + 2L * drawnParts;
         gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         batch.setProjectionMatrix(ortho); batch.begin(); font.draw(batch, hud, 20, H - 20); batch.end();   // text through libGDX's own 2D path
         gl.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, fbo); gl.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fboResolve);
@@ -239,7 +246,7 @@ public final class GdxMain extends ApplicationAdapter {
                 int n = frame; long[] s = Arrays.copyOf(t[4], n); Arrays.sort(s);
                 System.out.printf("| %s | %d | %d | %.2fM | %.3f | %.3f | %.3f | %.2f | %.2f | %.2f |%s%n", views[benchStep % 3], scene.creeps, visibleCreeps, tris / 1e6, med(t[0], n), med(t[1], n), med(t[2], n), med(t[3], n), med(t[4], n), s[(int) (n * 0.99)] / 1e6, capNs > 0 ? " " + n + " |" : "");
                 rowStart = System.nanoTime();
-                if (benchStep % 3 != 1) shot(root.resolve("results/shots/gdx-" + scene.creeps + (benchStep % 3 == 0 ? "-dota-" : "-fit-") + W + "x" + H + "-" + quality + ".png"));
+                if (benchStep % 3 != 1) shot(root.resolve("results/shots/gdx-" + scene.creeps + (benchStep % 3 == 0 ? "-dota-" : "-fit-") + nomW + "x" + nomH + "-" + quality + ".png"));
                 benchStep++; frame = -200;
                 if (benchStep == counts.length * 3) { Gdx.app.exit(); return; }
                 if (benchStep % 3 == 0) scene = new Scene(assets, counts[benchStep / 3], 5000, 2000, 0.9f, 9);

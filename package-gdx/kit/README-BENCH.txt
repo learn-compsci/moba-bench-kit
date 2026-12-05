@@ -12,7 +12,7 @@ How to run
   macOS     Unzip, then double-click bench.command.
   Linux     Unzip, then in a terminal:  ./bench.sh
 
-It takes 2 to 10 minutes. No game window appears. A text window shows progress.
+It takes 2 to 12 minutes. No game window appears. A text window shows progress.
 If this is a laptop, plug it in first, and close games and other heavy programs.
 
 When it finishes, send back the file  bench-results.txt  from this folder

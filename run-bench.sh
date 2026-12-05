@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 echo "MOBA engine trial benchmark (from source)"
 echo
 echo "The first run downloads Gradle and the libraries (about 200 MB) into this folder and compiles;"
-echo "that can take a few minutes. The benchmark itself takes 1 to 10 minutes. No game window appears."
+echo "that can take a few minutes. The benchmark itself takes 2 to 12 minutes. No game window appears."
 echo "If this is a laptop, plug it in. Close games and other heavy programs."
 echo
 echo "It records this computer's hardware (model, processor, graphics, OS version, screen)"
