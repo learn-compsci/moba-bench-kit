@@ -1,0 +1,36 @@
+name: Benchmark results
+description: Send back bench-results.txt, or report that the kit did not run
+title: "Results: <computer model or graphics card>"
+labels: ["results"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. **This issue is public.** The results file describes your computer's hardware (model, processor, graphics card, OS version). It has no user name, computer name or folder names; open it and check if you like.
+  - type: textarea
+    id: results
+    attributes:
+      label: Results file
+      description: Drag bench-results.txt into this box, or paste its contents. If the kit did not run, say what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: warning
+    attributes:
+      label: Did the computer warn you before the kit ran?
+      options:
+        - "No warning"
+        - "Yes, and I got past it"
+        - "Yes, and I could not get past it"
+    validations:
+      required: true
+  - type: textarea
+    id: warning-text
+    attributes:
+      label: What did the warning say?
+      description: The wording, or a screenshot. Also what you clicked to get past it.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: "For example: laptop was on battery, an external monitor was attached, something looked wrong."
