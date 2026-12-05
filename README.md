@@ -50,6 +50,7 @@ No game window appears. A text window shows progress and says when it has finish
 
 The program is not signed, so the system may warn about it. Please tell us what it showed; a photo or the wording is useful.
 
+- **Windows, "Open File - Security Warning"** (the publisher could not be verified): click **Run**. This is the usual one.
 - **Windows, "Windows protected your PC":** click **More info**, then **Run anyway**. If there is no **Run anyway** button, stop there and tell us.
 - **macOS, "bench.command cannot be opened" or "Apple could not verify":** open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. Or run this in Terminal, then double-click `bench.command` again:
 

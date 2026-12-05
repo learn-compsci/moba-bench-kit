@@ -37,7 +37,7 @@ final class BenchKit {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> PackagedMain.delete(tmp)));
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8))) {
             out = w;
-            say("MOBA engine trial: benchmark results (kit 3, " + LocalDate.now() + ")");
+            say("MOBA engine trial: benchmark results (kit 4, " + LocalDate.now() + ")");
             say("This file is the kit's only output. It holds what you see here: the hardware description and the timings.");
             say("");
             say("## Machine");
